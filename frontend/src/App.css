@@ -1,0 +1,70 @@
+.app {
+  width: min(100% - 32px, 960px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 72px 0;
+}
+
+.app-header {
+  text-align: center;
+}
+
+.app-header h1 {
+  margin: 0;
+  color: #f7f3ea;
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  letter-spacing: -0.04em;
+}
+
+.app-header p {
+  margin: 16px 0 0;
+  color: #a8acc1;
+  font-size: 1.05rem;
+}
+
+.piano-container {
+  display: grid;
+  min-height: 280px;
+  margin-top: 64px;
+  place-items: center;
+  border: 1px solid #343746;
+  border-radius: 20px;
+  background: #20232e;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 24%);
+}
+
+.piano-container p {
+  margin: 0;
+  color: #c8cce0;
+}
+
+.piano-keyboard {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(48px, 1fr));
+  width: min(100%, 760px);
+  height: 220px;
+  padding: 16px;
+  gap: 4px;
+}
+
+.piano-key {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 18px;
+  border: 1px solid #c9c5bb;
+  border-radius: 0 0 10px 10px;
+  background: #f7f3ea;
+  color: #252631;
+  font: inherit;
+  cursor: pointer;
+}
+
+.piano-key:hover {
+  background: #e9e4d8;
+}
+
+.piano-key:active {
+  background: #aeb9ff;
+  transform: translateY(2px);
+}

@@ -77,9 +77,11 @@ npm run dev
 
 推荐项目根目录包含 `AGENTS.md`、`docs/`、`frontend/`、`data/`、`README.md` 和 `CHANGELOG.md`。
 
-## 7. 当前进度：必须核实
+## 7. 当前进度（V0.1.1 进行中）
 
-**不要假定 V0.1 已完成或项目目录已创建。** 已讨论过初始化命令和目录结构，但交接信息没有确认用户已经成功执行。
+开发分支为 `feature/v0.1.1-init`，跟踪 `origin/feature/v0.1.1-init`。
+`frontend/` 已生成 React + TypeScript 模板，用户确认 Vite 8.4.5 已在本地 5173 端口启动。
+下一步由用户修改 `frontend/src/App.tsx`，验证页面热更新、lint 和构建，再提交前端工程。
 
 新账号 Codex 的第一项工作应是检查实际仓库：
 - 是否存在 `frontend/`；
@@ -117,3 +119,5 @@ npm run dev
 - Tauri 与 Steam/移动端的最终产品策略。
 
 这些事项应在对应版本开始前再决策，不应在 V0.1 阶段过早展开。
+
+用户已修改 frontend/src/App.tsx，浏览器已显示 PianoMate 页面并验证热更新。项目笔记见 docs/PROJECT_NOTES.md。下一步进入 V0.1.1 的视觉样式整理，再执行 lint、build 和提交前端工程。
