@@ -24,8 +24,9 @@ function PianoKeyboard({
   keyboardSize,
   showNotation,
 }: PianoKeyboardProps) {
+  const anchor = layout === 'fourRows' && keyboardSize === 49 ? 72 : 60
   const start = keyboardSize === 88 ? 21 : Math.max(24, Math.min(108 - keyboardSize + 1,
-    60 + centerOffset * 12 - Math.floor((keyboardSize - 1) / 24) * 12))
+    anchor + centerOffset * 12 - Math.floor((keyboardSize - 1) / 24) * 12))
   const end = start + keyboardSize - 1
   const visibleGroups = pianoKeyGroups.filter(({white}) => noteNumbers[white] >= start && noteNumbers[white] <= end)
   const touches = useRef(new Map<number, number>())
@@ -48,7 +49,7 @@ function PianoKeyboard({
 
   return (
     <div
-      className={keyboardSize <= 37 ? "piano-keyboard compact" : "piano-keyboard"}
+      className={keyboardSize <= 49 ? "piano-keyboard compact" : "piano-keyboard"}
       onPointerDown={e => {
         if (e.button !== 0) return
         e.currentTarget.setPointerCapture(e.pointerId)

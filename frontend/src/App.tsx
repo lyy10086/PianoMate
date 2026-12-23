@@ -17,6 +17,12 @@ function App() {
   const [layout, setLayout] = useState<Layout>('extended')
   const [downKey, upKey] = octaveKeys.labels
   const adapter = useRef<KeyboardAdapter | null>(null)
+  function chooseLayout(next: Layout) {
+    if (adapter.current) adapter.current.layout = next
+    setLayout(next)
+    setKeyboardSize({ stacked: 25, extended: 37, fourRows: 49 }[next])
+  }
+
   const [songs, setSongs] = useState(false)
   const [wide, setWide] = useState(false)
   const [pedal, setPedal] = useState(false)
@@ -120,21 +126,22 @@ function App() {
         <label className="keyboard-size-control">
           键盘范围
           <select value={keyboardSize}
-            onChange={event => setKeyboardSize(+event.target.value)}>
+            onChange={event => {
+              const size = Number(event.target.value)
+              if (size === 49) chooseLayout('fourRows')
+              else if (size === 37) chooseLayout('extended')
+              else setKeyboardSize(size)
+            }}>
             {[13,25,37,49,61,88].map(size =>
               <option key={size} value={size}>{size} 键</option>)}
           </select>
         </label>
         <label className="keyboard-size-control">
           指法
-          <select value={layout} onChange={event => {
-            const next = event.target.value === 'extended' ? 'extended' : 'stacked'
-            if (adapter.current) adapter.current.layout = next
-            setLayout(next)
-            setKeyboardSize(next === 'extended' ? 37 : 25)
-          }}>
+          <select value={layout} onChange={event => chooseLayout(event.target.value as Layout)}>
             <option value="stacked">双排 · 25 音</option>
             <option value="extended">一排一八度 · 37 音</option>
+            <option value="fourRows">数字行 · 49 音</option>
           </select>
         </label>
         <button
@@ -179,7 +186,7 @@ function App() {
           </span>
         </label>
       </div>
-      {layout === 'extended' && (
+      {layout !== 'stacked' && (
         <div className="shift-guide">
           左 Shift 降半音 · 右 Shift 升半音 · ♯A = 右 Shift + A
         </div>

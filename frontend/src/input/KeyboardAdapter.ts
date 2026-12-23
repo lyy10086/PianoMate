@@ -55,7 +55,7 @@ export class KeyboardAdapter {
     const base = mappings[this.layout][event.code]
     if (base === undefined) return
     // 只在起音时读修饰键，松开时使用 pressedKeys 中原来的音高。
-    const shift = this.layout === 'extended' && event.shiftKey
+    const shift = this.layout !== 'stacked' && event.shiftKey
       ? Number(this.shifts.has('ShiftRight')) - Number(this.shifts.has('ShiftLeft'))
       : 0
     const note = base + 12 * this.octaveOffset + shift
