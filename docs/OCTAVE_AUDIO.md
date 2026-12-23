@@ -1,5 +1,7 @@
 # 八度、键位提示与真实钢琴采样
 
+> 归档提示：已上线，暂停开发等待反馈。当前实现、Git 状态和已知限制以[交接首页](DEVELOPMENT_CONTEXT.md)为准。历史 Z/X 键位已改为 L 和分号。
+
 按本关源码行号阅读。空行与单独的闭合符号省略。
 
 ## [input/KeyboardAdapter.ts](../frontend/src/input/KeyboardAdapter.ts)

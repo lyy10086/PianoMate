@@ -1,13 +1,15 @@
-import { keyboardMapping } from './keyboardMapping'
+import { mappings, octaveKeys, type Layout } from './keyboardMapping'
 import type { PianoEventHandler } from '../domain/input'
 
 export class KeyboardAdapter {
   private pressedKeys = new Map<string, number>()
   private onPianoEvent: PianoEventHandler
 
+  layout: Layout = 'extended'
   private octaveOffset = 0
   private onOctaveChange: (offset: number) => void
 
+  private shifts = new Set<string>()
   private space = false
   private onPedal: (down: boolean) => void
 
@@ -30,28 +32,39 @@ export class KeyboardAdapter {
 
     if (event.repeat || this.pressedKeys.has(event.code)) return
 
-    if (event.isComposing || event.shiftKey) return
+    if (event.code === 'ShiftLeft' || event.code === 'ShiftRight') {
+      this.shifts.add(event.code)
+      return
+    }
+    if (event.isComposing || (this.layout === 'stacked' && event.shiftKey)) return
     if (event.target instanceof HTMLElement &&
         event.target.closest('input, textarea, select, [contenteditable="true"]')) return
 
-    if (event.code === 'KeyL' || event.code === 'Semicolon') {
+    const { down, up } = octaveKeys
+    if (event.code === down || event.code === up) {
       event.preventDefault()
-      const delta = event.code === 'KeyL' ? -1 : 1
+      const delta = event.code === down ? -1 : 1
       const next = Math.max(-4, Math.min(3, this.octaveOffset + delta))
       if (next === this.octaveOffset) return
-      this.releaseAll()
+      // 已按住的音保留原始 MIDI，直到对应的物理键松开。
       this.octaveOffset = next
       this.onOctaveChange(next)
       return
     }
 
-    const base = keyboardMapping[event.code]
+    const base = mappings[this.layout][event.code]
     if (base === undefined) return
-    const note = base + 12 * this.octaveOffset
+    // 只在起音时读修饰键，松开时使用 pressedKeys 中原来的音高。
+    const shift = this.layout === 'extended' && event.shiftKey
+      ? Number(this.shifts.has('ShiftRight')) - Number(this.shifts.has('ShiftLeft'))
+      : 0
+    const note = base + 12 * this.octaveOffset + shift
     if (note < 21 || note > 108) return
     event.preventDefault()
 
+    const alreadyHeld = [...this.pressedKeys.values()].includes(note)
     this.pressedKeys.set(event.code, note)
+    if (alreadyHeld) return
 
     this.onPianoEvent({
       note,
@@ -63,6 +76,7 @@ export class KeyboardAdapter {
   }
 
   private handleKeyUp = (event: KeyboardEvent): void => {
+    this.shifts.delete(event.code)
     if (event.code === 'Space' && this.space) {
       this.space = false
       this.onPedal(false)
@@ -73,6 +87,7 @@ export class KeyboardAdapter {
     if (note === undefined) return
 
     this.pressedKeys.delete(event.code)
+    if ([...this.pressedKeys.values()].includes(note)) return
 
     this.onPianoEvent({
       note,
@@ -86,7 +101,7 @@ export class KeyboardAdapter {
   private releaseAll = (): void => {
     if (this.space) this.onPedal(false)
     this.space = false
-    for (const note of this.pressedKeys.values()) {
+    for (const note of new Set(this.pressedKeys.values())) {
       this.onPianoEvent({
         note,
         velocity: 0,
@@ -96,6 +111,7 @@ export class KeyboardAdapter {
       })
     }
 
+    this.shifts.clear()
     this.pressedKeys.clear()
   }
 

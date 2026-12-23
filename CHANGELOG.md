@@ -1,7 +1,7 @@
-# Changelog
+# 版本记录
 
-All notable user-facing changes will be recorded here.
+## V0.1 公开试玩版 · 已上线，等待反馈
 
-## [Unreleased]
-- Added initial product and engineering handoff documentation.
-- No application implementation milestone is claimed as complete.
+- 六档音域、电脑快捷键与八度切换、鼠标和多指滑奏、横屏、延音和力度调节。
+- 真实钢琴采样、固定调简谱、16 段曲谱示范与小节线。
+- GitHub Pages 部署。源码 d005477，发布分支 ba0354b。历史标签偏差与合并状态见 [交接首页](docs/DEVELOPMENT_CONTEXT.md)。

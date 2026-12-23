@@ -200,7 +200,7 @@ footer { margin-top: 20px; text-align: center; }
 footer a { color: inherit; }
 
 @media (max-width: 850px) {
-  .key-shortcut { display: none; }
+  .piano-keyboard:not(.compact) .key-shortcut { display: none; }
 }
 
 .notation-switch {
@@ -314,6 +314,15 @@ footer a { color: inherit; }
   .app-header h1 { flex-basis:auto; font-size:28px; }
 }
 @media (pointer:coarse) {
-  .key-shortcut,.octave-status { display:none; }
+  .octave-status { display:none; }
   .piano-keyboard { -webkit-user-select:none; }
 }
+
+.shift-guide {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: #bfc6df;
+}
+.black-key .key-shortcut { font-size: clamp(8px, 0.85vw, 12px); }
+@media (pointer: coarse) { .shift-guide { display: none; } }

@@ -1,3 +1,4 @@
+import { octaveKeys, type Layout } from './input/keyboardMapping'
 import Songbook from './components/Songbook'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AudioEngine } from './audio/AudioEngine'
@@ -12,7 +13,10 @@ function App() {
   const [inputState] = useState(() => new PianoInputState())
   const [pressedNotes, setPressedNotes] =
     useState<ReadonlySet<number>>(() => new Set())
-  const [keyboardSize, setKeyboardSize] = useState(() => innerWidth < 600 ? 13 : innerWidth < 1050 ? 25 : 61)
+  const [keyboardSize, setKeyboardSize] = useState(() => innerWidth < 600 ? 13 : 37)
+  const [layout, setLayout] = useState<Layout>('extended')
+  const [downKey, upKey] = octaveKeys.labels
+  const adapter = useRef<KeyboardAdapter | null>(null)
   const [songs, setSongs] = useState(false)
   const [wide, setWide] = useState(false)
   const [pedal, setPedal] = useState(false)
@@ -63,7 +67,7 @@ function App() {
   useEffect(() => {
     const keyboardAdapter = new KeyboardAdapter(handlePianoEvent, offset => {
       setOctaveOffset(offset)
-      if (offset === -4) setKeyboardSize(88)
+      if (offset <= -3 || offset === 3) setKeyboardSize(88)
     }, down => changePedal('space', down))
 
     function releaseAll() {
@@ -79,11 +83,13 @@ function App() {
     }
 
     audioEngine.preload()
+    adapter.current = keyboardAdapter
     keyboardAdapter.start()
     window.addEventListener('blur', releaseAll)
     document.addEventListener('visibilitychange', handleVisibilityChange)
 
     return () => {
+      adapter.current = null
       keyboardAdapter.stop()
       window.removeEventListener('blur', releaseAll)
       document.removeEventListener(
@@ -119,6 +125,18 @@ function App() {
               <option key={size} value={size}>{size} 键</option>)}
           </select>
         </label>
+        <label className="keyboard-size-control">
+          指法
+          <select value={layout} onChange={event => {
+            const next = event.target.value === 'extended' ? 'extended' : 'stacked'
+            if (adapter.current) adapter.current.layout = next
+            setLayout(next)
+            setKeyboardSize(next === 'extended' ? 37 : 25)
+          }}>
+            <option value="stacked">双排 · 25 音</option>
+            <option value="extended">一排一八度 · 37 音</option>
+          </select>
+        </label>
         <button
           type="button"
           role="switch"
@@ -129,7 +147,7 @@ function App() {
           简谱 · 1=C
         </button>
         <div className="octave-status">
-          <kbd>L</kbd> 降八度 · <kbd>;</kbd> 升八度
+          <kbd>{downKey}</kbd> 降八度 · <kbd>{upKey}</kbd> 升八度
           <output> {octaveOffset > 0 ? '+' : ''}{octaveOffset}</output>
         </div>
         <button aria-pressed={pedal} onClick={e => {
@@ -161,9 +179,15 @@ function App() {
           </span>
         </label>
       </div>
+      {layout === 'extended' && (
+        <div className="shift-guide">
+          左 Shift 降半音 · 右 Shift 升半音 · ♯A = 右 Shift + A
+        </div>
+      )}
       <section className="piano-container">
         <PianoKeyboard
           showNotation={showNotation}
+          layout={layout}
           centerOffset={songs ? 0 : octaveOffset}
           octaveOffset={octaveOffset}
           keyboardSize={keyboardSize}

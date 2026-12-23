@@ -1,5 +1,5 @@
 import { useRef, type PointerEvent } from 'react'
-import { shortcutFor } from '../input/keyboardMapping'
+import { shortcutFor, type Layout } from '../input/keyboardMapping'
 import BlackKey from './BlackKey'
 import PianoKey from './PianoKey'
 import type { PianoEvent } from '../domain/PianoEvent'
@@ -7,6 +7,7 @@ import { noteNumbers, pianoKeyGroups } from '../domain/notes'
 
 type PianoKeyboardProps = {
   onPianoEvent: (event: PianoEvent) => void
+  layout: Layout
   centerOffset: number
   octaveOffset: number
   showNotation: boolean
@@ -16,6 +17,7 @@ type PianoKeyboardProps = {
 
 function PianoKeyboard({
   onPianoEvent,
+  layout,
   centerOffset,
   pressedNotes,
   octaveOffset,
@@ -46,7 +48,7 @@ function PianoKeyboard({
 
   return (
     <div
-      className="piano-keyboard"
+      className={keyboardSize <= 37 ? "piano-keyboard compact" : "piano-keyboard"}
       onPointerDown={e => {
         if (e.button !== 0) return
         e.currentTarget.setPointerCapture(e.pointerId)
@@ -63,13 +65,13 @@ function PianoKeyboard({
         <div className="key-group" key={white}>
           <PianoKey
             showNotation={showNotation}
-            note={white} shortcut={shortcutFor(noteNumbers[white], octaveOffset)}
+            note={white} shortcut={shortcutFor(noteNumbers[white], octaveOffset, layout)}
             isPressed={pressedNotes.has(noteNumbers[white])}
           />
           {black && noteNumbers[black] <= end && (
             <BlackKey
               showNotation={showNotation}
-              note={black} shortcut={shortcutFor(noteNumbers[black], octaveOffset)}
+              note={black} shortcut={shortcutFor(noteNumbers[black], octaveOffset, layout)}
               isPressed={pressedNotes.has(noteNumbers[black])}
             />
           )}
