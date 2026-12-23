@@ -1,0 +1,5 @@
+Salamander Grand Piano by Alexander Holm
+https://github.com/Tonejs/audio/blob/master/salamander/README
+Creative Commons Attribution 3.0 https://creativecommons.org/licenses/by/3.0/
+MP3 files from https://tonejs.github.io/audio/salamander/ distributed unchanged.
+PianoMate adjusts playback pitch, volume and release in real time.
